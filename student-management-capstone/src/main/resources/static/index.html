@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPulse — Student Management System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">EduPulse</div>
+          <div class="brand-sub">Student Registry</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item is-active" type="button" data-nav="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" type="button" id="navAddStudent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <line x1="19" y1="8" x2="19" y2="14"/>
+            <line x1="22" y1="11" x2="16" y2="11"/>
+          </svg>
+          <span>Enroll Student</span>
+        </button>
+
+        <a class="nav-item" href="/swagger-ui.html" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>Swagger API Docs</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-status" id="apiStatusChip">
+          <span class="status-dot"></span>
+          <span id="apiStatusText">Checking API...</span>
+        </div>
+        <div class="shortcut-hint">Press <kbd>/</kbd> to search</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>Student Management Console</h1>
+          <p>Real-time academic registry, performance insights, and record administration</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="themeToggleBtn" class="btn btn-surface" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <circle cx="12" cy="12" r="5"/>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <span id="themeLabel">Dark Mode</span>
+          </button>
+
+          <button id="exportCsvBtn" class="btn btn-surface" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Export CSV</span>
+          </button>
+
+          <button id="addStudentBtn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Add Student</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- KPI Cards -->
+      <section class="kpi-grid" aria-label="Key metrics">
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Total Enrolled</span>
+            <span class="kpi-icon kpi-indigo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+          </div>
+          <div id="totalStudentsCount" class="kpi-value">0</div>
+          <div class="kpi-meta">Live database count</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Filtered Results</span>
+            <span class="kpi-icon kpi-sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+              </svg>
+            </span>
+          </div>
+          <div id="matchingCount" class="kpi-value">0</div>
+          <div class="kpi-meta" id="filterHint">Showing all records</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Page Average</span>
+            <span class="kpi-icon kpi-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </span>
+          </div>
+          <div id="pageAverage" class="kpi-value">--</div>
+          <div class="kpi-progress-track">
+            <div id="pageAvgBar" class="kpi-progress-fill" style="width: 0%"></div>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Top Performer</span>
+            <span class="kpi-icon kpi-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <circle cx="12" cy="8" r="6"/>
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+              </svg>
+            </span>
+          </div>
+          <div id="topPerformerScore" class="kpi-value">--</div>
+          <div id="topPerformerName" class="kpi-meta">No records on page</div>
+        </article>
+      </section>
+
+      <!-- Course Breakdown Strip -->
+      <section class="insights-card" aria-label="Course distribution on current view">
+        <div class="insights-header">
+          <h2>Course Breakdown (Current View)</h2>
+          <span id="courseCountSummary" class="insights-badge">0 courses</span>
+        </div>
+        <div id="courseBars" class="course-bars">
+          <div class="empty-insight">Add or load students to view course distribution.</div>
+        </div>
+      </section>
+
+      <!-- Directory Panel -->
+      <section class="directory-card">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search students by name, email, or course..."
+              aria-label="Search students"
+            />
+            <button id="clearSearchBtn" class="clear-btn" type="button" hidden>Clear</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <label class="select-chip">
+              <span>Sort</span>
+              <select id="sortBySelect" aria-label="Sort by field">
+                <option value="id">ID</option>
+                <option value="firstName">First Name</option>
+                <option value="lastName">Last Name</option>
+                <option value="email">Email</option>
+                <option value="course">Course</option>
+                <option value="age">Age</option>
+                <option value="percentage">Percentage</option>
+                <option value="createdAt">Created</option>
+              </select>
+            </label>
+
+            <label class="select-chip">
+              <span>Order</span>
+              <select id="directionSelect" aria-label="Sort direction">
+                <option value="asc">Asc</option>
+                <option value="desc">Desc</option>
+              </select>
+            </label>
+
+            <label class="select-chip">
+              <span>Rows</span>
+              <select id="pageSizeSelect" aria-label="Rows per page">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </label>
+
+            <div class="view-toggle" role="group" aria-label="Layout view">
+              <button id="viewTableBtn" class="view-btn is-active" type="button" title="Table view">Table</button>
+              <button id="viewCardsBtn" class="view-btn" type="button" title="Cards view">Cards</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="banner banner-error" role="alert" hidden></div>
+
+        <!-- Table View -->
+        <div id="tableViewWrap" class="table-wrap">
+          <table class="students-table">
+            <thead>
+              <tr>
+                <th><button class="th-sort" type="button" data-sort="id">ID <span class="sort-indicator"></span></button></th>
+                <th><button class="th-sort" type="button" data-sort="firstName">Student <span class="sort-indicator"></span></button></th>
+                <th><button class="th-sort" type="button" data-sort="email">Contact <span class="sort-indicator"></span></button></th>
+                <th><button class="th-sort" type="button" data-sort="course">Course <span class="sort-indicator"></span></button></th>
+                <th><button class="th-sort" type="button" data-sort="age">Age <span class="sort-indicator"></span></button></th>
+                <th><button class="th-sort" type="button" data-sort="percentage">Score <span class="sort-indicator"></span></button></th>
+                <th><button class="th-sort" type="button" data-sort="createdAt">Enrolled <span class="sort-indicator"></span></button></th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTbody">
+              <tr>
+                <td colspan="8" class="table-state">Loading students...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Card Grid View -->
+        <div id="cardsViewWrap" class="cards-grid" hidden></div>
+
+        <footer class="pagination-bar">
+          <div id="paginationInfo" class="pagination-info">Showing 0 of 0</div>
+          <div class="pagination-controls">
+            <button id="prevPageBtn" class="btn btn-surface btn-sm" type="button" disabled>Previous</button>
+            <span id="pageNumberLabel" class="page-pill">Page 1 of 1</span>
+            <button id="nextPageBtn" class="btn btn-surface btn-sm" type="button" disabled>Next</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <!-- Student Profile Drawer -->
+  <div id="detailBackdrop" class="drawer-backdrop" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div id="drawerAvatar" class="avatar avatar-lg">ST</div>
+          <div>
+            <h2 id="drawerTitle">Student Profile</h2>
+            <p id="drawerSubtitle" class="drawer-sub">Record details</p>
+          </div>
+        </div>
+        <button id="closeDrawerBtn" class="icon-btn" type="button" aria-label="Close profile">&times;</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <button id="drawerDeleteBtn" class="btn btn-danger-outline" type="button">Delete</button>
+        <button id="drawerEditBtn" class="btn btn-primary" type="button">Edit Student</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Create / Edit Modal -->
+  <div id="studentModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Add Student</h2>
+          <p class="modal-sub">All fields marked with * are validated on the server.</p>
+        </div>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="studentForm" novalidate>
+        <div id="formErrorBanner" class="banner banner-error" role="alert" hidden></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="firstName">First Name *</label>
+            <input id="firstName" name="firstName" type="text" maxlength="80" required placeholder="e.g. Aman" />
+            <span class="field-error" data-error-for="firstName"></span>
+          </div>
+
+          <div class="field">
+            <label for="lastName">Last Name *</label>
+            <input id="lastName" name="lastName" type="text" maxlength="80" required placeholder="e.g. Kumar" />
+            <span class="field-error" data-error-for="lastName"></span>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address *</label>
+            <input id="email" name="email" type="email" maxlength="120" required placeholder="aman@example.com" />
+            <span class="field-error" data-error-for="email"></span>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <input id="phone" name="phone" type="text" maxlength="20" placeholder="9876543210" />
+            <span class="field-error" data-error-for="phone"></span>
+          </div>
+
+          <div class="field field-full">
+            <label for="course">Course / Program *</label>
+            <input id="course" name="course" type="text" maxlength="100" required placeholder="e.g. Java Backend" />
+            <div class="course-chips" aria-label="Quick course suggestions">
+              <button type="button" class="chip-btn" data-course="Java Backend">Java Backend</button>
+              <button type="button" class="chip-btn" data-course="Full Stack">Full Stack</button>
+              <button type="button" class="chip-btn" data-course="Data Science">Data Science</button>
+              <button type="button" class="chip-btn" data-course="Cloud Engineering">Cloud Engineering</button>
+              <button type="button" class="chip-btn" data-course="AI & ML">AI &amp; ML</button>
+            </div>
+            <span class="field-error" data-error-for="course"></span>
+          </div>
+
+          <div class="field">
+            <label for="age">Age (15-100) *</label>
+            <input id="age" name="age" type="number" min="15" max="100" required placeholder="21" />
+            <span class="field-error" data-error-for="age"></span>
+          </div>
+
+          <div class="field">
+            <label for="percentage">Percentage (0-100) *</label>
+            <input id="percentage" name="percentage" type="number" step="0.1" min="0" max="100" required placeholder="85.5" />
+            <span class="field-error" data-error-for="percentage"></span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelModalBtn" class="btn btn-surface" type="button">Cancel</button>
+          <button id="saveStudentBtn" class="btn btn-primary" type="submit">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Confirm Deletion</h2>
+        <button id="closeDeleteBtn" class="icon-btn" type="button" aria-label="Close confirmation">&times;</button>
+      </div>
+      <p id="deleteConfirmText" class="confirm-text">Are you sure you want to remove this student?</p>
+      <div class="modal-footer">
+        <button id="cancelDeleteBtn" class="btn btn-surface" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Delete Record</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
